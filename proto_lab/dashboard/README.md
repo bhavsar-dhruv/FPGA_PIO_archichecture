@@ -41,7 +41,7 @@ Browser → local Python → USB serial at 115200 baud → ESP32 SPI controller 
 | 05 | DALI | Fixed 16-bit forward frame decoded with a known start phase. No backward reply. |
 | 08 | RC5 | Classic Manchester frame decoded, fixed toggle zero. |
 | 09 | SIRC | One 12-bit Sony envelope decoded. |
-| 10 | NEC | Address, command and both complements match. The original hardware log recorded an NEC mismatch. Repeat on the bench. |
+| 10 | NEC | Address, command and both complements match. The early hardware mismatch (`CB34` read as `CA34`) was an SPI read-back bug, fixed in `spi_host.v` on 17 Dec 2026; the card suite now passes on the board. |
 | 12 | Quadrature | Final signed count and IRQ checked after reading past buffered positions. |
 | 13 | WS2812B | Two preloaded pixels decoded and checked with the repository timing windows. Run the legacy suite for streaming gaps. |
 | 14 | CEC | Samples a single polling header, EOM and an injected ACK. No address arbitration or actual ACK drive. |
@@ -52,7 +52,7 @@ The other ten entries show the existing feasibility plan. They require separate 
 ## Waveforms and evidence
 
 - **RTL test stimulus** and **Commanded stimulus** show requested timings on the original time axis. They are not samples. In accelerated RTL runs slow dividers and stimuli shrink together. Quadrature uses 4 µs per simulated step. SPI stays at 1 MHz. Inspect scale under the program details. Board timing still needs verification.
-- **RTL SPI readback** shows simulated CS, SCK, MOSI and MISO from the actual Verilog readback phase. **RTL pin output** is the simulated LED signal. **ESP32 RMT capture** shows returned LED durations at 0.1 µs resolution.
+- **RTL SPI readback** shows simulated CS, SCK, MOSI and MISO from the actual Verilog readback phase. The bench reads MISO 100 ns after each SCK rising edge, like the real ESP32. An ideal read before the edge hid the MISO hold-time bug: with the pre-fix `spi_host.v` this bench fails 6 of the 10 profiles; with the fixed RTL all pass. **RTL pin output** is the simulated LED signal. **ESP32 RMT capture** shows returned LED durations at 0.1 µs resolution.
 - **Basys 3 capture** is a separate physical measurement. It records 8192 samples including 1024 before the trigger, at 20 ns to 5.12 µs intervals. Long frames such as NEC exceed its maximum 36.7 ms post-trigger window. A clipped capture can coexist with a complete RX result. SPI can alias when sampled slowly. If a trigger is missed, reset the FPGA analyzer before retrying.
 - Zoom, pan and click twice to measure elapsed time. VCD exports the displayed source's full time range in ns. JSON includes returned data and, when present, all 16 analyzer channels as packed sample words in the order defined by [la_capture.py](../../basys3_pio/tools/la_capture.py).
 
