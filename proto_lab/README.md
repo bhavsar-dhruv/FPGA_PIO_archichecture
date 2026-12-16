@@ -1,5 +1,7 @@
 # Protocol lab: try the 20 survey protocols on the PIO engine
 
+**Interactive control panel.** Double-click [Start Workbench.cmd](Start%20Workbench.cmd) on Windows, or run `python3 -B dashboard/app.py` on Linux. The [workbench guide](dashboard/README.md) lists 10 interactive profiles, their test limits, serial wiring, waveform sources and exports. The original three card suites below remain available.
+
 One environment for every protocol. Each protocol is **one card** (`lab/protocols/pNN_name.py`) that holds the
 engine program, the settings, a device model, the ESP32 stimulus and **one checker used for both simulation
 and hardware**. Results go to `RESULTS.md`. The plan for all 20 is in `PROTOCOL_PLAN.md`.
