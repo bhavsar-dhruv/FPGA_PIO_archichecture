@@ -1,41 +1,41 @@
-# Protocol lab plan: the 20 survey protocols on the PIO engine
+# Protocol lab plan for the 20 survey interfaces
 
-Source: `Desktop\asic\PIO_Industry_Protocol_Survey.md` (16 Dec 2026). Plan written 17 Dec 2026.
-Every row uses the **same FPGA bitstream** and the **same harness wiring** (see README). No RTL change during
-the survey: every failure is logged as a finding.
+[17 December report](FPGA_Lab_2026-12-17.md) · [PDF](FPGA_Lab_2026-12-17.pdf)
+
+The team reports ten successful FPGA transactions. The three original suites have separate saved results. Each remaining row describes a proposed experiment. Physical devices may need a different harness or line interface.
 
 ## The three pathways
 
 | Path | Who plays the device | What it proves | Cost |
 |---|---|---|---|
 | **1 SIM** | A Python model in cocotb, on the real engine RTL | The program logic, timing in ticks, edge cases | Free, every protocol, run first |
-| **2 ESP32** | The ESP32's hardware-timed peripherals (RMT, I2S, TWAI, GPIO) on the harness wires | Real pins, real clocks, real host (SPI) timing | Free, wiring already done |
+| **2 ESP32** | The ESP32's hardware-timed peripherals (RMT, I2S, TWAI, GPIO) on the harness wires | Real pins, real clocks, real host (SPI) timing | Depends on peer and pin mapping |
 | **3 REAL** | The actual part (sensor, LED, remote, card) | Interoperability with a real device | A few cheap modules |
 
 ## Status of the 20
 
-| # | Protocol | Engine pins | SIM (path 1) | ESP32 (path 2) | REAL part (path 3, 3.3 V safe) | Status |
+| # | Protocol | Engine pins | SIM (path 1) | ESP32 (path 2) | Real part or interface requirement | Status |
 |---|---|---|---|---|---|---|
-| 01 | HX711 | 9 PD_SCK out, 16 DOUT in | planned | slow clock only (ESP32 reacts in a few us) | HX711 module, VCC 3.3 V | next |
-| 02 | 1-Wire (DS18B20) | 0 DQ (open-drain) | planned | no (presence reply needs < 15 us reaction) | DS18B20 + 4.7k pull-up | next |
-| 03 | SENT | 15 in | planned | yes (RMT makes the frames) | TLE4998S is hard to buy | next |
-| 04 | DHT22 | 0 DATA (open-drain) | planned | yes (ms reaction, RMT reply) | DHT22 / AM2302, 10k pull-up | next |
-| 05 | DALI | 8 TX, 15 RX (logic level) | planned | yes (RMT capture + reply) | Needs a DALI bus supply: skip | planned |
-| 06 | UNI/O | 0 SCIO (open-drain) | planned | no (fast turnaround) | 11AA010 in TO-92 | planned |
-| 07 | BiSS C | 9 MA out, 16 SLO in | planned | slow clock only | Encoders are expensive: skip | planned |
-| 08 | RC5 IR | 15 in | planned | yes (RMT envelope) | 36 kHz receiver + Philips remote | planned |
-| 09 | SIRC IR | 15 in | planned | yes (RMT envelope) | 40 kHz receiver + Sony remote | planned |
-| 10 | NEC IR | 15 in | **PASS + finding** | ready to run | VS1838B receiver + any NEC remote | **built** |
-| 11 | SHT1x | 9 SCK out, 0 DATA (open-drain) | planned | slow clock only | Obsolete part: SIM/ESP32 only | planned |
-| 12 | Quadrature | 15 A, 16 B | **PASS** | ready to run | KY-040 encoder at 3.3 V | **built** |
-| 13 | WS2812B | 8 DIN | **PASS + finding** | ready to run (RMT capture) | WS2812B pixels (+ 74AHCT125) | **built** |
-| 14 | HDMI-CEC | 0 CEC (open-drain) | planned | yes (ms timing) | Real TVs: skip (risk) | planned |
-| 15 | I2S | 8 BCLK, 9 WS, 10 SD | planned | yes (ESP32 I2S slave captures) | MAX98357A amplifier | planned |
-| 16 | PDM | 9 CLK out, 16 DATA in | planned | no (a mic must follow our clock) | MP34DT01/06 breakout | planned |
-| 17 | I3C | 0 SDA, 1 SCL | planned | no (ESP32 has no I3C) | LSM6DSV16X breakout (later) | planned |
-| 18 | Classical CAN | 15 RX, 8 TX | planned | yes (ESP32 TWAI, passive receive first) | 2 x SN65HVD230 (not TJA1050: 5 V) | planned |
-| 19 | SD (native) | 8 CLK, 0 CMD, 1 DAT0 | planned (card model) | no | microSD breakout **without** 5 V regulator/shifter | planned |
-| 20 | Parallel camera | 0-7 D, 15 PCLK, 16 HREF, 17 VSYNC | planned (slow model) | yes (slow fake camera, 11 GPIO) | OV7670 (XCLK from ESP32 LEDC, setup by ESP32) | planned |
+| 01 | HX711 | 9 PD_SCK out, 16 DOUT in | Decode signed 24-bit samples. Check 25, 26 and 27 edges. Stall only with clock low. | Add a clock-responsive device on GPIO35 in and GPIO27 out. Start slowly or use a real ADC. | HX711 module, VCC 3.3 V | next |
+| 02 | 1-Wire (DS18B20) | 0 DQ (open-drain) | Reset, presence, single-device selection and nine-byte CRC read. Test no presence. | Use a powered DS18B20 or local timed responder. Drain the 8-byte queue during the read. | DS18B20 + 4.7k pull-up | next |
+| 03 | SENT | 15 in (logic injection) | RTL pass | Team pass. Fixed tick, raw nibbles | TLE4998S is hard to buy | interactive |
+| 04 | DHT22 | 15 in (logic injection) | RTL pass | Team pass. Response only | DHT22 / AM2302, 10k pull-up | interactive |
+| 05 | DALI | 15 in (logic injection) | RTL pass | Team pass. Forward frame only | Needs a DALI bus supply: skip | interactive |
+| 06 | UNI/O | 0 SCIO (open-drain) | Read address 0x12. Check Manchester timing, missing SAK and driver overlap. | Requires a timed SCIO handoff. Begin with an EEPROM model or second FPGA. | 11AA010 in TO-92 | planned |
+| 07 | BiSS C | 9 MA out, 16 SLO in | Vary ACK delay, then decode position, flags and CRC across three words. | Reuse the HX711 pair with a synchronous encoder model. Add differential interface for a real encoder. | Encoders are expensive: skip | planned |
+| 08 | RC5 IR | 15 in (logic injection) | RTL pass | Team pass. Fixed toggle | 36 kHz receiver + Philips remote | interactive |
+| 09 | SIRC IR | 15 in (logic injection) | RTL pass | Team pass. 12-bit frame | 40 kHz receiver + Sony remote | interactive |
+| 10 | NEC IR | 15 in (logic injection) | RTL pass | Team pass. Frame and inverse bytes | VS1838B receiver + any NEC remote | interactive |
+| 11 | SHT1x | 9 SCK out, 0 DATA (open-drain) | Send 0x03, check ninth-clock ACK, delayed readiness and two bytes. Test timeout. | Add a local device state machine for SCK and bidirectional data. | Obsolete part: SIM/ESP32 only | planned |
+| 12 | Quadrature | 15 A, 16 B | RTL pass | Team pass. Signed position and IRQ | KY-040 encoder at 3.3 V | interactive |
+| 13 | WS2812B | 8 DIN | RTL pass | Team pass. Two preloaded pixels | WS2812B pixels (+ 74AHCT125) | interactive |
+| 14 | HDMI-CEC | 15 in (logic injection) | RTL pass | Team pass. Passive poll | Real TVs: skip (risk) | interactive |
+| 15 | I2S | 8 BCLK, 9 WS, 10 SD | Send 0x1234 left and 0xFEDC right. Verify WS offset before streaming. | Add I2S receive support on GPIO34, GPIO35 and GPIO32. Preload a short stereo burst. | MAX98357A amplifier | next |
+| 16 | PDM | 9 CLK out, 16 DATA in | Sample a known 64-bit pattern against a generated clock. Sweep sample phase. | Use a synchronous pattern source, FPGA peer or PDM mic. Measure the first dropped bit. | MP34DT01/06 breakout | planned |
+| 17 | I3C | 0 SDA, 1 SCL | Model one SDR transfer, odd parity and line handoff. Start at reduced speed. | Use a simulated target or second FPGA first. The current bridge cannot serve as an I3C target. | LSM6DSV16X breakout (later) | planned |
+| 18 | Classical CAN | 15 in (logic injection) | RTL pass | Team pass. One-byte passive capture | 2 x SN65HVD230 (not TJA1050: 5 V) | interactive |
+| 19 | SD (native) | 8 CLK, 0 CMD, 1 DAT0 | Model CMD8 echo, delayed response and bad CRC. Add block reads after buffer analysis. | Begin in simulation. A full 512-byte block takes 64 FIFO capacities. | microSD breakout **without** 5 V regulator/shifter | planned |
+| 20 | Parallel camera | 0-7 D, 15 PCLK, 16 HREF, 17 VSYNC | Capture a short pixel ramp and check row boundaries. Sweep the pixel clock phase. | Use a second FPGA or add a parallel source. P17 is outside the current analyzer mapping. | OV7670 (XCLK from ESP32 LEDC, setup by ESP32) | planned |
 
 ## Problems we expect, by protocol (before testing)
 
@@ -70,9 +70,11 @@ the survey: every failure is logged as a finding.
   clean-up program on both SMs, then the host drains stale RX words. RTL candidate: a "restart SM" command that
   clears registers and both queues.
 
-## Order
+## Suggested parallel bench work
 
-1. Done: 10 NEC, 12 Quadrature, 13 WS2812 (simulation). Next: run them on the board with the ESP32.
-2. Then the survey's order: 01 HX711, 04 DHT22, 02 1-Wire, 03 SENT.
-3. Then 08, 09, 05, 14, 15, 18 (ESP32 can play the device).
-4. Last: 06, 07, 11, 16, 17, 19, 20 (simulation first; real parts if bought).
+1. Clocked devices on bench 1. Start with 01 HX711, then 07 BiSS C.
+2. Bidirectional sensors on bench 2. Start with 02 DS18B20, then 11 SHT1x.
+3. Streaming on bench 3. Start with 15 I²S bursts, then 16 PDM.
+4. Model 06 UNI/O, 17 I3C, 19 native SD and 20 parallel camera before committing to a device implementation.
+
+The workbench uses one selected bench at a time per server. These are separate development assignments. Keep the seven new receive probes distinct from complete device implementations.

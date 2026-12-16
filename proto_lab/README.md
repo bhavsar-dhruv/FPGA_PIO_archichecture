@@ -1,5 +1,7 @@
 # Protocol lab: try the 20 survey protocols on the PIO engine
 
+[17 December FPGA lab report](FPGA_Lab_2026-12-17.md) · [PDF for review](FPGA_Lab_2026-12-17.pdf)
+
 **Interactive control panel.** Double-click [Start Workbench.cmd](Start%20Workbench.cmd) on Windows, or run `python3 -B dashboard/app.py` on Linux. The [workbench guide](dashboard/README.md) lists 10 interactive profiles, their test limits, serial wiring, waveform sources and exports. The original three card suites below remain available.
 
 One environment for every protocol. Each protocol is **one card** (`lab/protocols/pNN_name.py`) that holds the
@@ -17,7 +19,7 @@ proto_lab/
 │   ├── common.py             card format, loader, results log
 │   ├── pio_asm.py            instruction encoder (copy of the main repo's)
 │   └── protocols/            p10_nec.py, p12_quadrature.py, p13_ws2812.py, ...
-└── sim/                      cocotb on the real engine RTL (~/asic/PIO_architecture/src)
+└── sim/                      cocotb on the real engine RTL (../basys3_pio/rtl)
 ```
 
 ## Path 1: simulation (no hardware)

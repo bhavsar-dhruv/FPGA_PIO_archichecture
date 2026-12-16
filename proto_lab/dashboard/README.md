@@ -1,5 +1,7 @@
 # PIO Workbench
 
+[17 December FPGA test report and next ten experiments](../FPGA_Lab_2026-12-17.md) · [PDF](../FPGA_Lab_2026-12-17.pdf)
+
 Run one user-defined transaction through a two-machine Basys 3 PIO engine. Choose a simulated device in Icarus or an ESP32 on a physical bench. The panel starts in RTL mode and runs one NEC example. No physical device is opened until you choose hardware mode and run a test.
 
 ![Workbench with a simulated NEC read](workbench.png)
