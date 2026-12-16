@@ -52,7 +52,11 @@ def transaction(b, t, analyzer=None):
     if n == 12:
         b.quad('0', 100)
     elif n != 13:
-        b.gpio(26, '1')
+        # Hand GPIO 26 to the RMT now, BEFORE the program is loaded: 1 us low, then the line idles high.
+        # Starting the RMT drives the pin low for ~1.1 ms (measured with diag_nec.py). Doing that here,
+        # instead of inside the frame's own pulses command, keeps it out of the frame. Receivers that time
+        # every bit from the first falling edge (RC5, DALI, CAN) failed on the board because of it.
+        b.pulses(26, 0, [1])
     hw_load(b, t.prog)
     # Give slow programs time to reach their idle WAIT after run.
     time.sleep(.015)

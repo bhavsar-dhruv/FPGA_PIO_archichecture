@@ -146,8 +146,10 @@ async def sim(env):
 # ---------------------------------------------------------------------------
 def hw(bridge, log):
     from common import hw_load
+    # GPIO 26 to the RMT before loading (idle high). Starting the RMT later, inside the first frame,
+    # would add ~1.1 ms of low to that frame's leader.
+    bridge.pulses(26, 0, [1])
     hw_load(bridge, build(1))
-    bridge.gpio(26, "1")                      # idle high
     obs = {}
     for name, durations, nwords in CASES:
         bridge.setting(0, 4, 0)               # host recovery (PC = 0), then a quiet gap

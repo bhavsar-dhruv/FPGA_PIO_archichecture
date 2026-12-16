@@ -96,7 +96,11 @@ def manchester(word, width, half_us, inverted):
     code += [in_('pins', 1), jmp(loop, 'x--', d=18)]
     if inverted:
         code += [mov('isr', 'isr', '~')]
-    code += [push(), jmp(len(code)+1)]
+    # Stop after one frame: jump to this same instruction. (It used to jump one address past the end of
+    # the program. In RTL that word is 0x0000 = JMP 0, but on the board program memory is never cleared,
+    # so it ran leftover instructions from the previous program.)
+    code += [push()]
+    code += [jmp(len(code))]
     return rx(code, round(half_us*5)), durations
 
 

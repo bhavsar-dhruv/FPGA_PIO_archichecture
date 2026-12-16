@@ -60,5 +60,20 @@ class TestWorkbench(unittest.TestCase):
         self.assertTrue(warnings)  # NEC exceeds analyzer window
 
 
+    def test_rmt_started_before_program_load(self):
+        # The ESP32 RMT drives GPIO 26 low for ~1.1 ms when it starts. That must happen before the
+        # program is loaded, never inside a frame (it broke RC5, DALI and CAN on the board).
+        for n in (8, 5, 18, 10):
+            order = MagicMock()
+            order.bridge.read.return_value = []
+            order.bridge.status.return_value = 0
+            with patch('instrument.hw_load', order.hw_load):
+                transaction(order.bridge, build(n))
+            calls = [c[0] for c in order.mock_calls]
+            first_pulse = calls.index('bridge.pulses')
+            self.assertEqual(order.mock_calls[first_pulse].args, (26, 0, [1]))
+            self.assertLess(first_pulse, calls.index('hw_load'))
+            self.assertNotIn('bridge.gpio', calls)
+
 if __name__ == '__main__':
     unittest.main()
