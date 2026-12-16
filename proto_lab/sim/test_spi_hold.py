@@ -1,7 +1,7 @@
 """Does a host that samples MISO slightly after the SCK rising edge read wrong bits?
 
 An echo program (PULL -> MOV ISR, OSR -> PUSH) returns every word pushed to SM0. Each word is read back
-by hosts that sample MISO 0, 40, 80 and 120 ns after the rising edge.
+by hosts that sample MISO just before the rising edge or 40, 80, 120 and 300 ns later.
     make COCOTB_TEST_MODULES=test_spi_hold
 """
 import os
@@ -26,13 +26,18 @@ async def spi_read_hold(dut):
     await env.start()
     echo = Program([pull(), mov("isr", "osr"), push()], [(0, 3, wrap(0, 2)), (0, 4, 0)])
     await sim_load(env.host, echo)
+    failures = {}
     for delay in (0, 40, 80, 120, 300):
         host = SimHost(env, half=25, gap_us=2, sample_delay_ns=delay)    # 1 MHz SCK, like the ESP32
         bad = []
         for w in WORDS:
             await env.host.push(0, [w])
-            got = (await host.read(0, 1, timeout_us=200))[0]
-            if got != w:
-                bad.append(f"{w:04X}->{got:04X}")
+            got = await host.read(0, 1, timeout_us=200)
+            if got != [w]:
+                reply = f"{got[0]:04X}" if got else "timeout"
+                bad.append(f"{w:04X}->{reply}")
+        if bad:
+            failures[delay] = bad
         dut._log.info(f"MISO sampled {delay:3d} ns after SCK rises: "
                       f"{len(bad)} of {len(WORDS)} words wrong {bad}")
+    assert not failures, f"SPI readback errors by sample delay in ns: {failures}"
