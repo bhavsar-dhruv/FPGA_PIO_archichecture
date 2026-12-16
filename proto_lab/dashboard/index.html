@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIO Workbench</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="33" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3362ef"/><path d="M4 20H10V10H17V22H23V14H28" stroke="#fff" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>PIO Workbench</div>
+<div class="modes"><button id="rtl" class="sel">RTL simulation</button><button id="board">ESP32 + FPGA</button></div>
+<span class="spacer"></span><button id="guide">Connection guide</button><button id="history">Run history</button>
+</header>
+<div class="shell">
+<aside>
+<div class="eyebrow">PROTOCOL LIBRARY <span>20</span></div>
+<input id="filter" placeholder="Search protocols" aria-label="Search protocols">
+<div id="list"></div>
+</aside>
+<main>
+<div id="ports" hidden>
+<label>Bench<select id="bench"><option>Bench 1</option><option>Bench 2</option><option>Bench 3</option></select></label>
+<label>ESP32 bridge<select id="esp"></select></label>
+<label>Basys 3 analyzer (optional)<select id="la"></select></label>
+<button id="refresh">Refresh ports</button>
+</div>
+<section class="intro"><div><div class="eyebrow" id="cat"></div><h1 id="title"></h1><div id="scope"></div></div>
+<div id="usage"></div></section>
+<div id="pending" class="panel" hidden></div>
+<div id="work">
+<div class="panel settings"><div id="fields"></div><div class="actions"><button id="suite" hidden>Run card suite</button><button id="all">Test all 10</button><button id="run" class="primary">▶ &nbsp;Run test</button></div></div>
+<div id="help"></div>
+<div id="alert" hidden role="alert"></div>
+<section class="scope">
+<div class="scopebar"><strong>Logic analyzer</strong><select id="source" aria-label="Waveform source"></select><span class="spacer"></span>
+<button id="minus" title="Zoom out">−</button><button id="plus" title="Zoom in">+</button><button id="fit">Fit</button><button id="vcd">↓ VCD</button></div>
+<canvas id="trace" height="200" aria-label="Digital waveform. Click twice to measure a time interval."></canvas>
+<div class="scale"><span id="extent"></span><input id="pan" type="range" aria-label="Pan waveform" value="0" min="0" max="1000"><span id="cursor">Click two edges to measure</span></div>
+</section>
+<div id="details" class="panel"></div>
+</div>
+</main>
+</div>
+<dialog id="drawer"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close">Close</button></div><div id="content"></div></dialog>
+</body></html>
