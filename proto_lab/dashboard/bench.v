@@ -32,12 +32,14 @@ module bench;
         reply=0;
         cs=0;
         #500;
+        // Read MISO 100 ns AFTER the rising edge, like the real ESP32 (it reads ~80 ns late).
+        // An ideal read just before the edge hid the MISO hold-time bug fixed in spi_host.v (17 Dec 2026).
         for(i=8*n-1;i>=0;i=i-1) begin
           mosi=data[i];
           #500;
-          reply[i]=out[7];
           sck=1;
-          #500 sck=0;
+          #100 reply[i]=out[7];
+          #400 sck=0;
         end
         #500 cs=1;
         #2000;

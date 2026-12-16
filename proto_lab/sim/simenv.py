@@ -15,8 +15,10 @@ CLK_NS = 20
 class SimHost:
     """The host (RP2350 / ESP32) on the SPI pins. half = clocks per half SCK period, gap_us after each transaction."""
 
-    def __init__(self, env, half=4, gap_us=0.2):
-        self.env, self.half, self.gap_us = env, half, gap_us
+    def __init__(self, env, half=4, gap_us=0.2, sample_delay_ns=0):
+        # sample_delay_ns > 0: the host reads MISO this long AFTER the SCK rising edge, like a real
+        # SPI master whose input path is slower than the ideal one (0 = sample just before the edge).
+        self.env, self.half, self.gap_us, self.sample_delay_ns = env, half, gap_us, sample_delay_ns
 
     async def xfer(self, data):
         e = self.env
@@ -28,9 +30,15 @@ class SimHost:
             for i in range(7, -1, -1):
                 e.set_ui(2, (byte >> i) & 1)
                 await e.cycles(self.half)
-                got = (got << 1) | ((int(e.dut.uo_out.value) >> 7) & 1)
-                e.set_ui(1, 1)
-                await e.cycles(self.half)
+                if self.sample_delay_ns:
+                    e.set_ui(1, 1)
+                    await Timer(self.sample_delay_ns, unit="ns")
+                    got = (got << 1) | ((int(e.dut.uo_out.value) >> 7) & 1)
+                    await e.cycles(self.half)
+                else:
+                    got = (got << 1) | ((int(e.dut.uo_out.value) >> 7) & 1)
+                    e.set_ui(1, 1)
+                    await e.cycles(self.half)
                 e.set_ui(1, 0)
             out.append(got)
         await e.cycles(self.half)
