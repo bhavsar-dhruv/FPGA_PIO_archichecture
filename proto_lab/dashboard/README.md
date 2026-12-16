@@ -49,6 +49,14 @@ Browser → local Python → USB serial at 115200 baud → ESP32 SPI controller 
 
 The other ten entries show the existing feasibility plan. They require separate programs, device logic or wiring. The pass indicator covers the current vector only. The seven added probes use the stock firmware and are separate from the three legacy regression cards.
 
+**RMT start-up pulse (fixed 17 Dec 2026).** When the ESP32 starts its RMT on GPIO 26 it drives the pin low for
+about 1.1 ms (measured with `lab/diag_nec.py`). The first version reset GPIO 26 to a plain GPIO before every
+transaction, so that pulse landed at the start of each frame. NEC, SIRC, DHT22, SENT and CEC re-synchronise on
+later edges and did not notice; RC5, DALI and CAN time every bit from the first falling edge and failed on the
+board. Adding the same 1.1 ms to the RTL stimulus reproduces exactly those three failures. Each transaction now
+starts the RMT (1 µs pulse, line left high) before the program is loaded; `test_rmt_started_before_program_load`
+checks that order.
+
 ## Waveforms and evidence
 
 - **RTL test stimulus** and **Commanded stimulus** show requested timings on the original time axis. They are not samples. In accelerated RTL runs slow dividers and stimuli shrink together. Quadrature uses 4 µs per simulated step. SPI stays at 1 MHz. Inspect scale under the program details. Board timing still needs verification.
