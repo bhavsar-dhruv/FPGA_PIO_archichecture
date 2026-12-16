@@ -1,0 +1,87 @@
+$comment Basys 3 fpga_la capture. Trigger (cs_n) at 1600 ns $end
+$timescale 1 ns $end
+$scope module basys3 $end
+$var wire 1 ! cs_n $end
+$var wire 1 " sck $end
+$var wire 1 # mosi $end
+$var wire 1 $ miso $end
+$var wire 1 % uart_tx_pin8 $end
+$var wire 1 & pin9 $end
+$var wire 1 ' pin10 $end
+$var wire 1 ( pin11 $end
+$var wire 1 ) uart_rx_pin15 $end
+$var wire 1 * pin16 $end
+$var wire 1 + pin0 $end
+$var wire 1 , pin1 $end
+$var wire 1 - pin2 $end
+$var wire 1 . pin3 $end
+$var wire 1 / pin4 $end
+$var wire 1 0 pin5 $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+1!
+0"
+0#
+0$
+0%
+0&
+0'
+0(
+0)
+0*
+1+
+1,
+1-
+1.
+1/
+10
+$end
+#1600
+0!
+#2600
+1"
+#3000
+0"
+#3600
+1"
+#4000
+0"
+#4600
+1"
+#5000
+0"
+#5600
+1"
+#6000
+0"
+#6600
+1"
+#7000
+0"
+1#
+#7600
+1"
+#8000
+0"
+#8600
+1"
+#9000
+0"
+0#
+#9600
+1"
+#10000
+0"
+#10600
+1"
+#11000
+0"
+#11600
+1"
+#12000
+0"
+#12600
+1"
+#12800

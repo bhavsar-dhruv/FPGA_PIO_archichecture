@@ -1,0 +1,9 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797444250" />
+    <testcase name="test_esp32_sketch_sequence" classname="test_fpga" file="/mnt/c/Users/siddh/Desktop/asic/fpga/basys3_pio/sim/test_fpga.py" lineno="52" time="15.660220623016357" sim_time_ns="5412995.0" ratio_time="345652.53774549876" />
+    <testcase name="test_logic_analyzer" classname="test_fpga" file="/mnt/c/Users/siddh/Desktop/asic/fpga/basys3_pio/sim/test_fpga.py" lineno="133" time="4.305635213851929" sim_time_ns="1462995.0" ratio_time="339786.1006183959" />
+    <testcase name="test_esp32_uart_option_a" classname="test_fpga" file="/mnt/c/Users/siddh/Desktop/asic/fpga/basys3_pio/sim/test_fpga.py" lineno="238" time="24.73944354057312" sim_time_ns="8281995.0" ratio_time="334768.8474244533" />
+    <testcase name="test_ultrasonic" classname="test_fpga" file="/mnt/c/Users/siddh/Desktop/asic/fpga/basys3_pio/sim/test_fpga.py" lineno="337" time="43.76069450378418" sim_time_ns="14123994.999999998" ratio_time="322755.27525685483" />
+  </testsuite>
+</testsuites>

@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797450140" />
+    <testcase name="test_protocol_cards" classname="test_proto" file="/mnt/c/Users/siddh/Desktop/asic/fpga/proto_lab/sim/test_proto.py" lineno="35" time="113.74620270729065" sim_time_ns="43820450.0" ratio_time="385247.5859151586" />
+  </testsuite>
+</testsuites>
